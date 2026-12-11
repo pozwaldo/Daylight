@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Year's Voyage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* VOICE everyday, whimsical and calm: a sea chart for the turning year
+   IDEA an old navigator's chart: the day is a dial at its heart, the year an orbit-route a little ship sails
+   PICTURE the day ring (light, twilights, night) inside an oval year route with solstice and equinox buoys
+   COLOUR deep sea-teal night ground, chart-paper ink, sun gold, twilight blues and rose, a coral sail
+   TYPE IM Fell English (old chart lettering) throughout
+   LAYOUT top bar: sail controls left, date centre, port right; chart left, ship's log right; phone stacks */
+:root{color-scheme:dark;--sea:#0b2a33;--deep:#061a20;--ink:#eef1e6;--muted:#a9c2bd;--gold:#ffd166;--coral:#ef6f53;--line:rgba(238,241,230,.16);--panel:rgba(238,241,230,.05);--night:#0a1230;--astro:#1d2b5e;--naut:#33558f;--civ:#d98d6d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{background:#04141a}
+body{background:linear-gradient(180deg,var(--sea),var(--deep) 85%);color:var(--ink);font:17px/1.5 "IM Fell English",Georgia,serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1 0 auto;width:100%}
+.top{width:100%}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;margin:0;letter-spacing:-.01em}
+button,select,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 6px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px 20px}
+.btns{display:flex;flex-wrap:wrap;gap:10px 18px;padding-left:4px}
+.btn{position:relative;min-height:44px;padding:0 22px;border-radius:0;border:1px solid rgba(238,241,230,.6);outline:1px solid rgba(238,241,230,.28);outline-offset:-5px;background:transparent;color:var(--ink);cursor:pointer;font-size:18px;font-style:italic}
+.btn:not(.icon)::before,.btn:not(.icon)::after,.times::before,.times::after{content:"";position:absolute;top:50%;width:7px;height:7px;background:var(--gold);transform:translateY(-50%) rotate(45deg)}
+.btn:not(.icon)::before,.times::before{left:-4px}
+.btn:not(.icon)::after,.times::after{right:-4px}
+.btn:hover{background:rgba(238,241,230,.08)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.on{background:var(--coral);border-color:var(--coral);outline-color:rgba(27,13,8,.45);color:#1b0d08}
+.date{font-size:clamp(26px,3.4vw,38px);line-height:1.1;text-align:center;text-wrap:balance}
+.port{justify-self:end;display:flex;align-items:center;gap:10px;position:relative}
+#where{margin:0;font-style:italic;color:var(--muted);font-size:19px;text-align:right;line-height:1.2}
+.icon{width:46px;height:46px;padding:0;display:grid;place-items:center;flex:none;border-radius:50%;font-style:normal}
+.icon[aria-expanded=true]{background:var(--gold);border-color:var(--gold);color:#1b0d08}
+.pop{position:absolute;right:0;top:calc(100% + 8px);z-index:5;width:min(300px,calc(100vw - 32px));padding:16px;border:1px solid rgba(238,241,230,.6);outline:1px solid rgba(238,241,230,.28);outline-offset:-6px;border-radius:0;background:#0a2129;box-shadow:0 12px 30px rgba(0,0,0,.45);display:grid;gap:10px}
+.pop[hidden]{display:none}
+.pop label{color:var(--muted);font-size:15px}
+select,input[type=number]{min-height:44px;width:100%;font-size:16px;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+#custom{display:none;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+#custom.show{display:grid}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr) auto}.date{grid-column:1/-1;order:-1}#where{font-size:17px}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px 32px;align-items:start}
+.fig{position:relative;width:100%;aspect-ratio:1.08;max-height:78vh;min-height:400px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round;fill:var(--ink);font-family:"IM Fell English",Georgia,serif}
+.hit{cursor:grab;touch-action:none}
+.dragging .hit{cursor:grabbing}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2px) rotate(3deg)}}
+@media(max-width:1099px),(orientation:portrait){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:portrait) and (min-width:700px){
+body{height:100vh;height:100dvh;min-height:0}
+main{flex:1 1 auto;min-height:0}
+.wrap{grid-template-rows:minmax(0,1fr) auto;padding-bottom:8px;gap:10px;align-items:stretch}
+.chart{display:flex;flex-direction:column;min-height:0}
+.fig{flex:1 1 auto;aspect-ratio:auto;height:auto;max-height:none;min-height:320px}
+.wrap{row-gap:6px}
+.top{padding-top:12px}
+.foot{margin-top:0}
+body .foot>svg{height:24px}
+body .foot>p{padding:4px max(4vw,16px) 10px;font-size:13px}
+}
+@media(max-width:600px){.fig{aspect-ratio:auto;height:min(118vw,560px);max-height:none}}
+</style>
+<header class="top">
+  <div class="btns">
+    <button class="btn" id="today" type="button">Today</button>
+    <button class="btn" id="play" type="button" aria-pressed="false">Set sail</button>
+  </div>
+  <div class="date" id="dateLabel" aria-live="polite">Today</div>
+  <div class="port">
+    <p id="where">Daylight in Philadelphia, PA</p>
+    <button class="btn icon" id="portBtn" type="button" aria-label="Change port" aria-expanded="false" aria-controls="portPop">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4 L14.2 12 L12 20 L9.8 12Z" fill="currentColor" opacity=".35"/><path d="M12 4 L14.2 12 L9.8 12Z" fill="var(--coral)"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+    </button>
+    <div class="pop" id="portPop" hidden>
+      <label for="place">Home port</label>
+      <select id="place"></select>
+      <div id="custom">
+        <label for="lat">Latitude</label><input type="number" id="lat" step="0.01" min="-89.9" max="89.9" value="39.95">
+        <label for="lon">Longitude</label><input type="number" id="lon" step="0.01" min="-180" max="180" value="-75.17">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="chart">
+    <div class="fig" id="fig"><svg id="sky" role="img" aria-label="Day-length ring inside the year's route"></svg></div>
+  </div>
+
+  <aside class="log" id="panel">
+    <style>
+    .log{display:grid;gap:18px}
+    .times{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid rgba(238,241,230,.6);outline:1px solid rgba(238,241,230,.28);outline-offset:-6px;padding:6px}
+    .times div{padding:8px 10px;text-align:center}
+    .times div+div{border-left:1px dotted rgba(238,241,230,.4)}
+    .times small{font-style:italic}
+    .times small{display:block;color:var(--muted);font-size:15px}
+    .times b{font-weight:400;font-size:21px;white-space:nowrap}
+    .next h2{font-size:28px;line-height:1.1}
+    .next p{margin:4px 0 0;color:var(--muted)}
+    .next .rate{color:var(--ink)}
+    .entry{border-left:3px solid var(--coral);padding:2px 0 2px 14px}
+    .entry h3{font-size:20px;font-style:italic;color:var(--muted)}
+    .entry p{margin:6px 0 0;font-family:"IM Fell English",Georgia,serif;font-size:19px;line-height:1.4}
+    .legend{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+    .legend li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:17px}
+    .legend i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+    .legend span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+    @media (max-width:1099px) and (min-width:700px),(orientation:portrait) and (min-width:700px){.log{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"t t l" "n e l" "n e r";gap:14px 28px;align-items:start}.log>.times{grid-area:t}.log>.next{grid-area:n}.log>.entry{grid-area:e}.log>.legend{grid-area:l}.log>.range{grid-area:r}.times b{font-size:19px}.next h2{font-size:24px}.entry p{font-size:17px}.legend li{font-size:16px}}
+    .range{font-size:15px;color:var(--muted);margin:0}
+    </style>
+    <div class="times">
+      <div><small>Sunrise</small><b id="tRise">–</b></div>
+      <div><small>Solar noon</small><b id="tNoon">–</b></div>
+      <div><small>Sunset</small><b id="tSet">–</b></div>
+    </div>
+    <div class="next">
+      <h2 id="nextName">Next waypoint</h2>
+      <p id="nextWhen"></p>
+      <p class="rate" id="rate"></p>
+    </div>
+    <div class="entry">
+      <h3>Captain's log</h3>
+      <p id="logText"></p>
+      <p id="skyText" style="font-size:17px;color:var(--muted)"></p>
+    </div>
+    <ul class="legend" id="legend"></ul>
+    <p class="range" id="range"></p>
+  </aside>
+
+</main>
+
+<style>
+.foot{position:relative;margin-top:8px}
+.foot svg{display:block;width:100%;height:70px}
+.foot p{margin:0;padding:10px max(4vw,16px) 22px;background:#04141a;color:var(--muted);font-size:15px;text-align:center}
+</style>
+<footer class="foot">
+  <svg viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 Q75 18 150 40 T300 40 T450 40 T600 40 T750 40 T900 40 T1050 40 T1200 40 V70 H0Z" fill="#082229"/>
+    <path d="M0 52 Q60 36 120 52 T240 52 T360 52 T480 52 T600 52 T720 52 T840 52 T960 52 T1080 52 T1200 52 V70 H0Z" fill="#04141a"/>
+  </svg>
+  <p>Sun times from NOAA's solar equations, good to about a minute. Twilight bands: civil (sun 0–6° below the horizon), nautical (6–12°), astronomical (12–18°).</p>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rad=Math.PI/180,deg=180/Math.PI,mod=(x,n)=>((x%n)+n)%n;
+const browserTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}})();
+const PLACES=[
+  {id:'phl',name:'Philadelphia, PA',lat:39.9526,lon:-75.1652,tz:'America/New_York'},
+  {id:'anc',name:'Anchorage, AK',lat:61.2181,lon:-149.9003,tz:'America/Anchorage'},
+  {id:'ric',name:'Richmond, VA',lat:37.5407,lon:-77.4360,tz:'America/New_York'},
+  {id:'mia',name:'Miami, FL',lat:25.7617,lon:-80.1918,tz:'America/New_York'},
+  {id:'osl',name:'Oslo, Norway',lat:59.9139,lon:10.7522,tz:'Europe/Oslo'},
+  {id:'rey',name:'Reykjavík, Iceland',lat:64.1466,lon:-21.9426,tz:'Atlantic/Reykjavik'},
+  {id:'uio',name:'Quito, on the equator',lat:-0.1807,lon:-78.4678,tz:'America/Guayaquil'},
+  {id:'syd',name:'Sydney, Australia',lat:-33.8688,lon:151.2093,tz:'Australia/Sydney'},
+  {id:'custom',name:'Custom coordinates…',lat:39.95,lon:-75.17,tz:browserTz}
+];
+const COL={night:'#0a1230',ast:'#1d2b5e',nau:'#33558f',civ:'#d98d6d',day:'#ffd166'};
+
+/* ---------- time zone helpers ---------- */
+const fcache={};
+function parts(ms,tz){
+  let f=fcache[tz];
+  if(!f){try{f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'})}catch(e){f=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'})}fcache[tz]=f}
+  const o={};for(const p of f.formatToParts(new Date(ms)))if(p.type!=='literal')o[p.type]=+p.value;
+  if(o.hour===24)o.hour=0;return o;
+}
+function tzOff(ms,tz){const o=parts(ms,tz);return (Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-Math.floor(ms/1000)*1000)/60000}
+
+/* ---------- NOAA solar position ---------- */
+function sunAt(jd){
+  const T=(jd-2451545)/36525;
+  const L0=mod(280.46646+T*(36000.76983+T*0.0003032),360);
+  const M=(357.52911+T*(35999.05029-0.0001537*T))*rad;
+  const e=0.016708634-T*(0.000042037+0.0000001267*T);
+  const C=Math.sin(M)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M)*(0.019993-0.000101*T)+Math.sin(3*M)*0.000289;
+  const om=(125.04-1934.136*T)*rad;
+  const lam=mod(L0+C-0.00569-0.00478*Math.sin(om),360);
+  const eps0=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60;
+  const eps=(eps0+0.00256*Math.cos(om))*rad;
+  const dec=Math.asin(Math.sin(eps)*Math.sin(lam*rad));
+  const y=Math.tan(eps/2)**2,L=L0*rad;
+  const eot=4*deg*(y*Math.sin(2*L)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*L)-0.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*M));
+  return {lam,dec,eot};
+}
+const lamAt=ms=>sunAt(ms/864e5+2440587.5).lam;
+
+let P=PLACES[0];
+function info(y,m,d){
+  const base=Date.UTC(y,m,d);
+  const noonUT=base+(12-P.lon/15)*36e5;
+  const s=sunAt(noonUT/864e5+2440587.5);
+  const off=tzOff(noonUT,P.tz);
+  const la=P.lat*rad;
+  const len=h=>{const c=(Math.sin(h*rad)-Math.sin(la)*Math.sin(s.dec))/(Math.cos(la)*Math.cos(s.dec));return c>1?0:c<-1?1440:8*Math.acos(c)*deg};
+  const dt=new Date(base);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth(),d:dt.getUTCDate(),dn:base/864e5,lam:s.lam,noon:720-4*P.lon-s.eot+off,day:len(-0.833),civ:len(-6),nau:len(-12),ast:len(-18),jd:noonUT/864e5+2440587.5};
+}
+function crossings(y){
+  const out=[];let t=Date.UTC(y,0,1),l0=lamAt(t);
+  for(let i=0;i<366;i++){
+    const t1=t+864e5,l1=lamAt(t1);
+    const q0=Math.floor(l0/90),q1=Math.floor(l1/90);
+    if(q0!==q1){
+      const frac=mod(q1*90-l0,360)/mod(l1-l0,360);
+      const ms=t+frac*864e5,o=parts(ms,P.tz);
+      if(o.year===y)out.push({q:q1,y:o.year,m:o.month-1,d:o.day,dn:Date.UTC(o.year,o.month-1,o.day)/864e5});
+    }
+    t=t1;l0=l1;
+  }
+  return out;
+}
+
+/* ---------- formatting ---------- */
+const pad=n=>String(n).padStart(2,'0');
+function clock(min){min=mod(Math.round(min),1440);const h=Math.floor(min/60);return `${h%12||12}:${pad(min%60)} ${h<12?'am':'pm'}`}
+function dur(min){min=Math.round(Math.abs(min));const h=Math.floor(min/60),m=min%60;return h?`${h}h ${m}m`:`${m}m`}
+function dstr(y,m,d,o){return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:'UTC'},o)).format(new Date(Date.UTC(y,m,d,12)))}
+const short=(w)=>dstr(w.y,w.m,w.d,{month:'short',day:'numeric'});
+const north=()=>P.lat>=0;
+const wpName=q=>(north()?['Spring equinox','Summer solstice','Autumn equinox','Winter solstice']:['Autumn equinox','Winter solstice','Spring equinox','Summer solstice'])[q];
+const bearing=lam=>mod(lam-90,360);
+
+/* ---------- state ---------- */
+let Y,N,yr=[],wps=[],doy=0,minI=0,maxI=0,playing=false;
+function todayIdx(){const o=parts(Date.now(),P.tz);return {y:o.year,i:(Date.UTC(o.year,o.month-1,o.day)-Date.UTC(o.year,0,1))/864e5}}
+function buildYear(y){
+  Y=y;N=(Date.UTC(Y+1,0,1)-Date.UTC(Y,0,1))/864e5;
+  yr=[];for(let i=0;i<=N;i++)yr.push(info(Y,0,1+i));
+  minI=0;maxI=0;for(let i=0;i<N;i++){if(yr[i].day<yr[minI].day)minI=i;if(yr[i].day>yr[maxI].day)maxI=i}
+  wps=[...crossings(Y-1),...crossings(Y),...crossings(Y+1)];
+}
+function moon(jd){const Pm=29.530588853,age=mod(jd-2451550.1,Pm),ph=age/Pm*2*Math.PI;return {age,P:Pm,f:(1-Math.cos(ph))/2,k:Math.cos(ph)}}
+function moonName(m){const a=m.age/m.P;return a<.03||a>.97?'new moon':a<.22?'waxing crescent':a<.28?'first quarter':a<.47?'waxing gibbous':a<.53?'full moon':a<.72?'waning gibbous':a<.78?'last quarter':'waning crescent'}
+
+/* ---------- drawing ---------- */
+const svg=$('sky');let geom=null;
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const narrow=W<520,sel=yr[doy];
+  const cx=W/2,cy=H/2,a=W/2-(narrow?30:44),b=H/2-34;
+  geom={cx,cy,a,b};
+  const eqFont=narrow?16:20;
+  let shortEq=narrow,eqW=(shortEq?7:14)*eqFont*0.5;
+  let R=Math.min(b-100,a*0.46,b*0.62,a-22-eqW-30);
+  if(R<90&&!shortEq){shortEq=true;eqW=7*eqFont*0.5;R=Math.min(b-100,a*0.46,b*0.62,a-22-eqW-30)}
+  R=Math.max(44,R);const T=R*0.3,Rm=R-T/2,Ri=R-T;
+  const E=(th,ex=0)=>{const t=th*rad;return [cx+(a+ex)*Math.sin(t),cy-(b+ex)*Math.cos(t)]};
+  const pt=(r,m)=>{const g=m/1440*2*Math.PI-Math.PI;return [cx+r*Math.sin(g),cy-r*Math.cos(g)]};
+  const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let s='';
+
+  // stars between the dial and the route, kept clear of labels
+  for(let i=0;i<110;i++){
+    const x=rnd()*W,y=rnd()*H,dx=(x-cx)/a,dy=(y-cy)/b,r0=Math.hypot(x-cx,y-cy);
+    if(dx*dx+dy*dy>0.86||r0<R+34)continue;
+    if(Math.abs(x-cx)<95&&Math.abs(y-cy)>b-70)continue;
+    if(Math.abs(y-cy)<34&&Math.abs(x-cx)>a-(narrow?80:140))continue;
+    const z=rnd();s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.5+z*1.3).toFixed(2)}" fill="#eef1e6" opacity="${(0.25+z*0.5).toFixed(2)}"/>`;
+  }
+  // rhumb lines, like an old portolan chart
+  for(let k=0;k<8;k++){const ph=(22.5+45*k)*rad,sx=Math.sin(ph),sy=-Math.cos(ph),sc=0.94/Math.sqrt((sx/a)**2+(sy/b)**2);
+    s+=`<line x1="${(cx+sx*(R+26)).toFixed(1)}" y1="${(cy+sy*(R+26)).toFixed(1)}" x2="${(cx+sx*sc).toFixed(1)}" y2="${(cy+sy*sc).toFixed(1)}" stroke="#eef1e6" stroke-opacity=".09" stroke-dasharray="2 6"/>`}
+
+  // the year route: an oval tinted by each day's length
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${a+8}" ry="${b+8}" fill="none" stroke="#eef1e6" stroke-opacity=".22"/><ellipse cx="${cx}" cy="${cy}" rx="${a-8}" ry="${b-8}" fill="none" stroke="#eef1e6" stroke-opacity=".22"/>`;
+  const lo=yr[minI].day,hi=yr[maxI].day,c0=[51,85,143],c1=[255,209,102];
+  for(let i=0;i<N;i++){
+    const t=hi-lo<1?0.6:(yr[i].day-lo)/(hi-lo),c=c0.map((v,j)=>Math.round(v+(c1[j]-v)*t));
+    s+=`<path d="M${f(E(bearing(yr[i].lam)))} L${f(E(bearing(yr[i+1].lam)))}" stroke="rgb(${c})" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  }
+  // month ticks and names
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(let m=0;m<12;m++){const i=(Date.UTC(Y,m,1)-Date.UTC(Y,0,1))/864e5,th=bearing(yr[i].lam);
+    s+=`<path d="M${f(E(th,5))} L${f(E(th,12))}" stroke="#eef1e6" stroke-opacity=".6"/><text x="${E(th,24)[0].toFixed(1)}" y="${E(th,24)[1].toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="15" fill-opacity=".8" style="fill:var(--muted)">${MN[m]}</text>`}
+
+  // wake behind the ship, from the last buoy
+  const shipTh=bearing(sel.lam),from=Math.floor(shipTh/90)*90;
+  let wake='';for(let th=from;th<shipTh;th+=1)wake+=(wake?' L':'M')+f(E(th));
+  if(wake)s+=`<path d="${wake} L${f(E(shipTh))}" fill="none" stroke="#eef1e6" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>`;
+
+  // buoys at the solstices and equinoxes
+  const thisYear=wps.filter(w=>w.y===Y);
+  for(let q=0;q<4;q++){
+    const w=thisYear.find(v=>v.q===q);if(!w)continue;
+    const th=mod(q*90-90,360),p=E(th),z=narrow?7:9;
+    s+=`<path transform="translate(${f(p)})" d="M0 ${-z*1.6} L${z*.45} ${-z*.45} L${z*1.6} 0 L${z*.45} ${z*.45} L0 ${z*1.6} L${-z*.45} ${z*.45} L${-z*1.6} 0 L${-z*.45} ${-z*.45}Z" fill="var(--gold)" stroke="var(--sea)" stroke-width="2"/>`;
+    let nm=wpName(q),x,y,anc;
+    if(th===0){x=cx;y=cy-b+36;anc='middle'}else if(th===180){x=cx;y=cy+b-40;anc='middle'}
+    else if(th===90){x=cx+a-22;y=cy-4;anc='end'}else{x=cx-a+22;y=cy-4;anc='start'}
+    if(shortEq&&(th===90||th===270))nm=nm.split(' ')[1].replace(/^./,c=>c.toUpperCase());
+    s+=`<text class="f" x="${x}" y="${y}" text-anchor="${anc}" font-size="${eqFont}">${nm}</text><text x="${x}" y="${y+18}" text-anchor="${anc}" font-size="15" style="fill:var(--muted)">${short(w)}</text>`;
+  }
+
+  // the day dial: night, three twilights, daylight
+  s+=`<circle cx="${cx}" cy="${cy}" r="${Rm}" fill="none" stroke="${COL.night}" stroke-width="${T}"/>`;
+  seed=99;for(let i=0;i<40;i++){const g=rnd()*2*Math.PI,r=Ri+3+rnd()*(T-6);s+=`<circle cx="${(cx+r*Math.sin(g)).toFixed(1)}" cy="${(cy-r*Math.cos(g)).toFixed(1)}" r="${(0.5+rnd()*0.9).toFixed(2)}" fill="#eef1e6" opacity=".75"/>`}
+  for(const k of ['ast','nau','civ','day']){
+    const L=sel[k];if(L<=0)continue;
+    if(L>=1439.5){s+=`<circle cx="${cx}" cy="${cy}" r="${Rm}" fill="none" stroke="${COL[k]}" stroke-width="${T}"/>`;continue}
+    const m1=sel.noon-L/2,m2=sel.noon+L/2;
+    s+=`<path d="M${f(pt(Rm,m1))} A${Rm} ${Rm} 0 ${L>720?1:0} 1 ${f(pt(Rm,m2))}" fill="none" stroke="${COL[k]}" stroke-width="${T}"/>`;
+  }
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#eef1e6" stroke-opacity=".5"/><circle cx="${cx}" cy="${cy}" r="${Ri}" fill="#071d24" stroke="#eef1e6" stroke-opacity=".5"/>`;
+  for(let h=0;h<24;h++){const big=h%6===0,p1=pt(R+2,h*60),p2=pt(R+(big?11:6),h*60);s+=`<path d="M${f(p1)} L${f(p2)}" stroke="#eef1e6" stroke-opacity="${big?.9:.5}" stroke-width="${big?2:1}"/>`}
+  s+=`<text class="f" x="${cx}" y="${cy-R-18}" text-anchor="middle" font-size="16">noon</text><text class="f" x="${cx}" y="${cy+R+28}" text-anchor="middle" font-size="16">midnight</text>`;
+  if(!narrow&&sel.day>0&&sel.day<1440){
+    const r1=sel.noon-sel.day/2,s1=sel.noon+sel.day/2,pr=pt(R+20,r1),ps=pt(R+20,s1);
+    for(const p of [pr,ps])if(Math.abs(p[1]-cy)<36)p[1]=p[1]<cy+12?cy-36:cy+40;
+    s+=`<text x="${pr[0].toFixed(1)}" y="${pr[1].toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="15">↑ ${clock(r1)}</text><text x="${ps[0].toFixed(1)}" y="${ps[1].toFixed(1)}" text-anchor="start" dominant-baseline="middle" font-size="15">${clock(s1)} ↓</text>`;
+  }
+  // "now" marker when viewing today
+  const td=todayIdx();
+  if(td.y===Y&&td.i===doy){const o=parts(Date.now(),P.tz),nm=o.hour*60+o.minute,p1=pt(Ri-2,nm),p2=pt(R+4,nm),pc=pt(R+4,nm);
+    s+=`<path d="M${f(p1)} L${f(p2)}" stroke="var(--coral)" stroke-width="3" stroke-linecap="round"/><circle cx="${pc[0].toFixed(1)}" cy="${pc[1].toFixed(1)}" r="5" fill="var(--coral)" stroke="var(--sea)" stroke-width="2"/>`}
+
+  // hub: moon, then day length
+  const mo=moon(sel.jd),mr=Math.max(7,Ri*0.16),my=cy-Ri*0.48;
+  const waxing=mo.age<mo.P/2,rx=Math.abs(mo.k)*mr,lit=waxing?1:0,term=waxing?(mo.f<.5?0:1):(mo.f<.5?1:0);
+  s+=`<circle cx="${cx}" cy="${my}" r="${mr}" fill="#22343a"/>`;
+  if(mo.f>0.01)s+=`<path d="M${cx} ${my-mr} A${mr} ${mr} 0 0 ${lit} ${cx} ${my+mr} A${rx.toFixed(2)} ${mr} 0 0 ${term} ${cx} ${my-mr}Z" fill="#f4efd8"/>`;
+  const big=Math.max(15,Math.min(46,Ri*0.34));
+  s+=`<text class="f" x="${cx}" y="${cy+big*0.42}" text-anchor="middle" font-size="${big.toFixed(1)}" style="stroke:#071d24">${dur(sel.day)}</text>`;
+  if(Ri>62)s+=`<text x="${cx}" y="${cy+big*0.42+22}" text-anchor="middle" font-size="15" style="fill:var(--muted);stroke:#071d24">of daylight</text>`;
+
+  // the ship
+  const t=shipTh*rad,dir=Math.atan2(b*Math.sin(t),a*Math.cos(t))*deg,flip=Math.cos(dir*rad)<-1e-6;
+  const rot=Math.max(-38,Math.min(38,flip?mod(dir-180+180,360)-180:dir)),sp=E(shipTh),sc=narrow?0.85:1.1;
+  s+=`<ellipse class="hit" cx="${cx}" cy="${cy}" rx="${a}" ry="${b}" fill="none" stroke="transparent" stroke-width="36" pointer-events="stroke"/>`;
+  s+=`<g class="hit" transform="translate(${f(sp)}) rotate(${rot.toFixed(1)}) scale(${flip?-sc:sc},${sc})"><g class="bob">
+    <path d="M1 -26 L1 -2" stroke="#3b2a1e" stroke-width="2"/>
+    <path d="M1 -26 L-8 -24 L1 -22Z" fill="var(--coral)"/>
+    <path d="M3 -22 Q16 -12 14 -3 L3 -3Z" fill="#f4efd8" stroke="#3b2a1e" stroke-width=".8"/>
+    <path d="M-1 -20 L-1 -3 L-11 -3Z" fill="var(--coral)" stroke="#3b2a1e" stroke-width=".8"/>
+    <path d="M-17 -2 L18 -2 L12 6 L-12 6Z" fill="#9a6440" stroke="#3b2a1e" stroke-width="1.2"/>
+    <path d="M-14 1 L15 1" stroke="#f4efd8" stroke-opacity=".6" stroke-dasharray="2 3"/>
+  </g></g>`;
+  svg.innerHTML=s;
+}
+
+/* ---------- panel ---------- */
+function setText(id,t){$(id).textContent=t}
+function update(){
+  const sel=yr[doy];
+  setText('dateLabel',dstr(sel.y,sel.m,sel.d,{weekday:'long',month:'long',day:'numeric',year:'numeric'}));
+  setText('where','Daylight in '+P.name.replace(/…$/,'')+(P.id==='custom'?` ${Math.abs(P.lat).toFixed(2)}°${P.lat>=0?'N':'S'}, ${Math.abs(P.lon).toFixed(2)}°${P.lon>=0?'E':'W'}`:''));
+  const polar=sel.day<=0?'none':sel.day>=1440?'all':'';
+  setText('tRise',polar==='none'?'stays down':polar==='all'?'never sets':clock(sel.noon-sel.day/2));
+  setText('tNoon',clock(sel.noon));
+  setText('tSet',polar==='none'?'stays down':polar==='all'?'never sets':clock(sel.noon+sel.day/2));
+  const nx=wps.find(w=>w.dn>=sel.dn),n=nx?nx.dn-sel.dn:0;
+  const prevSol=[...wps].reverse().find(w=>w.q%2===1&&w.dn<sel.dn);
+  setText('nextName',nx?wpName(nx.q):'');
+  setText('nextWhen',nx?(n===0?'Today, at '+short(nx):`${n} day${n===1?'':'s'} away, on ${dstr(nx.y,nx.m,nx.d,{weekday:'short',month:'short',day:'numeric'})}`):'');
+  const nd=info(sel.y,sel.m,sel.d+1),dsec=Math.round((nd.day-sel.day)*60);
+  const ad=Math.abs(dsec),mm=Math.floor(ad/60),ss=ad%60,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const rt=mm?(ss?`${pl(mm,'minute')} ${pl(ss,'second')}`:pl(mm,'minute')):pl(ss,'second');
+  setText('rate',polar?'':dsec===0?'We hold steady: about the same daylight as yesterday.':`We ${dsec>0?'gain':'lose'} ${rt} of daylight today.`);
+  // captain's log
+  let since='';if(prevSol){const pi=info(prevSol.y,prevSol.m,prevSol.d),ch=sel.day-pi.day;since=Math.abs(ch)<1?'':` Since the ${wpName(prevSol.q).toLowerCase()} on ${short(prevSol)}, we've ${ch>0?'gained':'given back'} ${dur(ch)} of daylight.`}
+  const season=Math.floor(sel.lam/90),sN=north()?season:(season+2)%4,dark=1440-sel.ast,nname=nx?wpName(nx.q).toLowerCase():'',nIn=n===0?'today':n===1?'tomorrow':`in ${n} days`;
+  let log;
+  if(Math.abs(P.lat)<3)log=`Becalmed near the equator: the day hardly changes all year, a steady twelve hours or so. The seasons here are wet and dry, not light and dark.`;
+  else if(n===0&&nx&&nx.q%2===1)log=north()===(nx.q===3)?`Today we round the winter solstice, the longest night of the year. From here the light turns for home, a few seconds more each day, then minutes.`:`Today is the summer solstice, the high-water mark of light. Savor the long evening.`;
+  else log=[
+    `Fair winds: daylight is coming on fastest around now. The ${nname} is ${nIn}.${since}`,
+    `Past the top of the year, the light at its fullest and long evenings to enjoy. The ${nname} is ${nIn}.${since}`,
+    `The nights are lengthening as we sail toward the winter solstice, ${nx&&nx.q%2===1?nIn:'still a way off'}. It's the dark cape of the year, and also the turning point. Tonight brings ${dur(dark)} of true starlight, some of the best stargazing of the year.`,
+    `We've rounded the cape and the light is turning for home.${since} The ${nname} is ${nIn}. Long nights still, so light a lamp and look up.`
+  ][sN];
+  setText('logText',log);
+  const sky=north()?[`Orion and the Pleiades ride high on winter evenings.`,`Orion and the Pleiades ride high on winter evenings.`,`Leo climbs the east and the Big Dipper swings overhead.`,`Leo climbs the east and the Big Dipper swings overhead.`,`Leo climbs the east and the Big Dipper swings overhead.`,`The Summer Triangle rises after dark, with the Milky Way's bright core low in the south.`,`The Summer Triangle rises after dark, with the Milky Way's bright core low in the south.`,`The Summer Triangle rises after dark, with the Milky Way's bright core low in the south.`,`Pegasus crosses the south; nearby, the Andromeda Galaxy is a faint smudge to the naked eye.`,`Pegasus crosses the south; nearby, the Andromeda Galaxy is a faint smudge to the naked eye.`,`Pegasus crosses the south; nearby, the Andromeda Galaxy is a faint smudge to the naked eye.`,`Orion and the Pleiades ride high on winter evenings.`][sel.m]:`Look south for the Southern Cross and the misty Magellanic Clouds.`;
+  setText('skyText',`Moon: ${moonName(moon(sel.jd))}. ${sky}`);
+  const rows=[['Daylight',COL.day,sel.day],['Civil twilight',COL.civ,sel.civ-sel.day],['Nautical twilight',COL.nau,sel.nau-sel.civ],['Astronomical twilight',COL.ast,sel.ast-sel.nau],['True night',COL.night,1440-sel.ast]];
+  $('legend').innerHTML=rows.map(r=>`<li><i style="background:${r[1]}"></i><span>${r[0]}</span><span>${dur(r[2])}</span></li>`).join('');
+  const mn=yr[minI],mx=yr[maxI];
+  setText('range',`Shortest day this year: ${short(mn)}, ${dur(mn.day)}. Longest: ${short(mx)}, ${dur(mx.day)}.`);
+  draw();
+}
+
+/* ---------- controls ---------- */
+function setPlace(id,keepDate){
+  const base=PLACES.find(p=>p.id===id)||PLACES[0];
+  P=Object.assign({},base);
+  if(P.id==='custom'){P.lat=Math.max(-89.9,Math.min(89.9,parseFloat($('lat').value)||0));P.lon=Math.max(-180,Math.min(180,parseFloat($('lon').value)||0))}
+  $('custom').classList.toggle('show',P.id==='custom');
+  try{localStorage.setItem('voyagePlace',JSON.stringify({id:P.id,lat:$('lat').value,lon:$('lon').value}))}catch(e){}
+  const td=todayIdx();buildYear(keepDate?Y:td.y);if(!keepDate)doy=td.i;doy=Math.min(doy,N-1);update();
+}
+$('place').innerHTML=PLACES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+$('place').addEventListener('change',e=>setPlace(e.target.value,true));
+for(const id of ['lat','lon'])$(id).addEventListener('change',()=>setPlace('custom',true));
+const pop=$('portPop'),pbtn=$('portBtn');
+function showPop(on){pop.hidden=!on;pbtn.setAttribute('aria-expanded',on);if(on)$('place').focus()}
+pbtn.addEventListener('click',()=>showPop(pop.hidden));
+document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.port'))showPop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){showPop(false);pbtn.focus()}});
+function stopPlay(){if(playing)$('play').click()}
+let drag=false;
+function dragTo(e){
+  const r=svg.getBoundingClientRect(),G=geom;if(!G)return;
+  const th=mod(Math.atan2((e.clientX-r.left-G.cx)/G.a,-(e.clientY-r.top-G.cy)/G.b)*deg,360);
+  let best=0,bd=999;for(let i=0;i<N;i++){const d=Math.abs(mod(bearing(yr[i].lam)-th+180,360)-180);if(d<bd){bd=d;best=i}}
+  if(best!==doy){doy=best;update()}
+}
+svg.addEventListener('pointerdown',e=>{if(!e.target.closest('.hit'))return;e.preventDefault();stopPlay();drag=true;svg.setPointerCapture(e.pointerId);$('fig').classList.add('dragging');dragTo(e)});
+svg.addEventListener('pointermove',e=>{if(drag)dragTo(e)});
+const endDrag=()=>{drag=false;$('fig').classList.remove('dragging')};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+$('today').addEventListener('click',()=>{const td=todayIdx();if(td.y!==Y)buildYear(td.y);doy=td.i;update()});
+let last=0;
+function tick(ts){if(!playing)return;if(ts-last>45){doy=(doy+1)%N;last=ts;update()}requestAnimationFrame(tick)}
+$('play').addEventListener('click',()=>{playing=!playing;const b=$('play');b.classList.toggle('on',playing);b.setAttribute('aria-pressed',playing);b.textContent=playing?'Drop anchor':'Set sail';if(playing)requestAnimationFrame(tick)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')stopPlay();if(e.key==='ArrowRight'){doy=Math.min(N-1,doy+1);update()}if(e.key==='ArrowLeft'){doy=Math.max(0,doy-1);update()}});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+setInterval(()=>{if(!playing)draw()},60000);
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem('voyagePlace')||'null')}catch(e){}
+if(saved&&PLACES.some(p=>p.id===saved.id)){$('place').value=saved.id;if(saved.lat)$('lat').value=saved.lat;if(saved.lon)$('lon').value=saved.lon;setPlace(saved.id,false)}
+else setPlace('phl',false);
+}
+</script>
+</body>
+</html>
